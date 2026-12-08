@@ -13,6 +13,7 @@ const CHALLENGE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const DEFAULT_ADMIN_EMAILS = [
   "martinklazmer@elevationspine.com",
   "cgilbride@elevationspine.com",
+  "marketing@elevationspine.com",
 ];
 
 // Curated Partner Portal library:
