@@ -7,6 +7,7 @@ import Products from './pages/Products.tsx';
 import News from './pages/News.tsx';
 import Partners from './pages/Partners.tsx';
 import Login from './pages/Login.tsx';
+import Portal from './pages/Portal.tsx';
 import About from './pages/About.tsx';
 import SaberXADetail from './SaberXADetail.tsx';
 import Privacy from './pages/Privacy.tsx';
@@ -390,10 +391,11 @@ function AppRoutes() {
       <Route path="/news" element={<News />} />
       <Route path="/partners" element={<Partners />} />
       <Route path="/contact" element={<Navigate to="/partners?section=contact" replace />} />
-      {/* Documents live in the partner-only shared folder linked from /login. */}
-      <Route path="/resources" element={<Navigate to="/login" replace />} />
-      <Route path="/resourcesadmin" element={<Navigate to="/login" replace />} />
+      {/* Partner Portal: email-code authenticated library backed by private R2 storage. */}
+      <Route path="/resources" element={<Navigate to="/portal" replace />} />
+      <Route path="/resourcesadmin" element={<Navigate to="/portal" replace />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/portal" element={<Portal />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/legal" element={<Legal />} />
       <Route path="/fda-notices" element={<FDANotices />} />
