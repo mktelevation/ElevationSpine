@@ -36,6 +36,7 @@ export default async function handler(req) {
   const files = PORTAL_CATALOG.map((item) => ({
     key: item.key,
     filename: item.filename,
+    thumbnailUrl: item.thumbnailUrl,
     title: item.title,
     category: item.category,
     product: item.product,

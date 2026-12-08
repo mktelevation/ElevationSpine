@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   Loader2,
   LogOut,
+  Play,
   Search,
   ShieldCheck,
   Trash2,
@@ -20,6 +21,8 @@ import { usePageMeta } from "../components/site.tsx";
 
 interface PortalFile {
   key: string;
+  filename?: string;
+  thumbnailUrl?: string;
   title: string;
   category: string;
   product: string;
@@ -586,76 +589,116 @@ export default function Portal() {
                 const isViewing = busyKey === `${file.key}:view`;
                 const isDownloading = busyKey === `${file.key}:download`;
                 const disabled = !file.available || Boolean(busyKey);
+                const isVideo = ["MP4", "MOV", "WEBM"].includes((file.fileType || "").toUpperCase());
+                const isImage = ["PNG", "JPG", "JPEG", "SVG", "WEBP"].includes((file.fileType || "").toUpperCase());
 
                 return (
                   <div
                     key={file.key}
-                    className="bg-white rounded-[10px] border border-black/[0.06] shadow-[0_8px_28px_rgba(0,0,0,0.04)] hover:border-[#2ac4f4]/40 transition-colors p-6 flex flex-col"
+                    className="group bg-white rounded-[10px] border border-black/[0.06] shadow-[0_8px_28px_rgba(0,0,0,0.04)] hover:border-[#2ac4f4]/40 transition-colors overflow-hidden flex flex-col"
                   >
-                    <div className="flex items-start justify-between gap-3 mb-4">
-                      <div className="w-11 h-11 rounded-[8px] bg-[#f0f9ff] border border-[#2ac4f4]/25 flex items-center justify-center shrink-0">
-                        <FileIcon fileType={file.fileType} />
-                      </div>
-                      <div className="flex flex-wrap items-center justify-end gap-1.5">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] font-semibold px-2 py-0.5 rounded bg-[#f1f5f9] text-[#334155]">
+                    {/* Cover / Preview */}
+                    <button
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => handleFileAction(file, "view")}
+                      aria-label={`Preview ${file.title}`}
+                      className={`relative w-full aspect-[4/3] overflow-hidden border-b border-black/[0.06] cursor-pointer disabled:cursor-default ${
+                        isImage
+                          ? "bg-gradient-to-br from-[#0a0e17] via-[#0f172a] to-[#132036]"
+                          : "bg-[#0a0e17]"
+                      }`}
+                    >
+                      {file.thumbnailUrl ? (
+                        <img
+                          src={file.thumbnailUrl}
+                          alt={file.title}
+                          loading="lazy"
+                          decoding="async"
+                          className={`w-full h-full transition-transform duration-500 group-hover:scale-[1.03] ${
+                            isImage
+                              ? "object-contain p-5"
+                              : isVideo
+                              ? "object-cover object-center"
+                              : "object-cover object-top"
+                          }`}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-[#f0f9ff]">
+                          <FileIcon fileType={file.fileType} />
+                        </div>
+                      )}
+
+                      {isVideo && (
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/10 transition-colors">
+                          <span className="w-12 h-12 rounded-full bg-[#2ac4f4] text-[#0a0e17] flex items-center justify-center shadow-[0_6px_20px_rgba(42,196,244,0.45)] group-hover:scale-105 transition-transform">
+                            <Play className="w-5 h-5 fill-current ml-0.5" />
+                          </span>
+                        </span>
+                      )}
+
+                      <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.12em] font-bold px-2 py-0.5 rounded bg-[#0a0e17]/80 text-white backdrop-blur-sm border border-white/15">
                           {file.fileType}
                         </span>
                         {file.sizeBytes > 0 && (
-                          <span className="font-mono text-[10px] uppercase tracking-[0.08em] px-2 py-0.5 rounded bg-[#f8fafc] text-[#64748b] border border-black/[0.06]">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.08em] px-2 py-0.5 rounded bg-white/90 text-[#1e293b] backdrop-blur-sm shadow-sm">
                             {formatBytes(file.sizeBytes)}
                           </span>
                         )}
                       </div>
-                    </div>
+                    </button>
 
-                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#0891b2] font-semibold">
-                        {file.product}
-                      </span>
-                      {file.docCode && (
-                        <>
-                          <span className="text-[#cbd5e1]">•</span>
-                          <span className="font-mono text-[11px] text-[#64748b]">
-                            {file.docCode}
-                          </span>
-                        </>
-                      )}
-                    </div>
-
-                    <h2 className="font-heading font-bold text-[#0a0e17] text-[18px] leading-snug mb-2">
-                      {file.title}
-                    </h2>
-                    <p className="text-[#64748b] text-[14px] leading-relaxed mb-6 flex-grow">
-                      {file.description}
-                    </p>
-
-                    <div className="pt-4 border-t border-black/[0.06] flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        disabled={disabled}
-                        onClick={() => handleFileAction(file, "view")}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[5px] border border-black/15 bg-white hover:bg-[#f8fafc] text-[#0a0e17] font-heading font-semibold text-[13px] px-3.5 py-2.5 transition-colors disabled:opacity-50 cursor-pointer"
-                      >
-                        {isViewing ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <ExternalLink className="w-4 h-4" />
+                    <div className="p-6 flex flex-col flex-grow">
+                      <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#0891b2] font-semibold">
+                          {file.product}
+                        </span>
+                        {file.docCode && (
+                          <>
+                            <span className="text-[#cbd5e1]">•</span>
+                            <span className="font-mono text-[11px] text-[#64748b]">
+                              {file.docCode}
+                            </span>
+                          </>
                         )}
-                        View
-                      </button>
-                      <button
-                        type="button"
-                        disabled={disabled}
-                        onClick={() => handleFileAction(file, "download")}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[5px] bg-[#0a0e17] hover:bg-[#1e293b] text-white font-heading font-semibold text-[13px] px-3.5 py-2.5 transition-colors disabled:opacity-50 cursor-pointer"
-                      >
-                        {isDownloading ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : (
-                          <Download className="w-4 h-4" />
-                        )}
-                        Download
-                      </button>
+                      </div>
+
+                      <h2 className="font-heading font-bold text-[#0a0e17] text-[18px] leading-snug mb-2">
+                        {file.title}
+                      </h2>
+                      <p className="text-[#64748b] text-[14px] leading-relaxed mb-6 flex-grow">
+                        {file.description}
+                      </p>
+
+                      <div className="pt-4 border-t border-black/[0.06] flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => handleFileAction(file, "view")}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[5px] border border-black/15 bg-white hover:bg-[#f8fafc] text-[#0a0e17] font-heading font-semibold text-[13px] px-3.5 py-2.5 transition-colors disabled:opacity-50 cursor-pointer"
+                        >
+                          {isViewing ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <ExternalLink className="w-4 h-4" />
+                          )}
+                          View
+                        </button>
+                        <button
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => handleFileAction(file, "download")}
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-[5px] bg-[#0a0e17] hover:bg-[#1e293b] text-white font-heading font-semibold text-[13px] px-3.5 py-2.5 transition-colors disabled:opacity-50 cursor-pointer"
+                        >
+                          {isDownloading ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Download className="w-4 h-4" />
+                          )}
+                          Download
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
